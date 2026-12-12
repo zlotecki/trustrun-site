@@ -27,14 +27,14 @@ a.btn{display:inline-block;background:var(--grad);color:#fff;font-weight:700;pad
 const id=new URLSearchParams(location.search).get("session_id");
 const msg=document.getElementById("msg");
 async function go(n){
-  if(!id){msg.textContent="Missing checkout session. If you paid, email getstax39@gmail.com.";return}
+  if(!id){msg.textContent="Missing checkout session. If you paid, email support@tallgrassdigital.dev.";return}
   try{
     const r=await fetch("https://trustrun-billing.kzlotecki.workers.dev/license?session_id="+encodeURIComponent(id));
     const d=await r.json();
     if(d.key){msg.textContent="Your license key:";const k=document.getElementById("key");k.textContent=d.key;k.hidden=false;document.getElementById("next").hidden=false;return}
   }catch(e){}
   if(n<8)setTimeout(()=>go(n+1),2000);
-  else msg.textContent="Your key is taking longer than usual. Email getstax39@gmail.com with your receipt and we will send it.";
+  else msg.textContent="Your key is taking longer than usual. Email support@tallgrassdigital.dev with your receipt and we will send it.";
 }
 go(0);
 </script><!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "978063f785744b06bdaae5498c5958d2"}'></script><!-- End Cloudflare Web Analytics -->
