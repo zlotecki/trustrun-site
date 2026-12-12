@@ -6,130 +6,176 @@
 <title>Trust Run: a safety net for code your AI writes</title>
 <meta name="description" content="Trust Run watches your Mac in the background and warns you in plain English when a script you ran misbehaves: hidden crypto miners, stolen passwords, unfamiliar servers.">
 <style>
-  :root {
-    --bg:#f7f8fa; --card:#ffffff; --text:#14171f; --muted:#5a6272; --line:#e3e6ec;
-    --accent:#1f8f55; --accent-ink:#ffffff; --warn:#c8372d;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#0f1218; --card:#171b24; --text:#eef1f6; --muted:#9aa3b5; --line:#262c38; --accent:#34b873; --accent-ink:#06130c; --warn:#ff6a5e; }
-  }
+  :root { color-scheme:dark; --bg:#02050c; --panel:#0a111f; --line:#17243c; --text:#f2f6ff; --muted:#93a4c3; --cyan:#22d3ff; --blue:#0a6cff; --warn:#ff6a5e; --grad:linear-gradient(100deg,#22d3ff,#0a6cff); }
   * { box-sizing:border-box; }
-  body { margin:0; font:17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
-  .wrap { max-width:960px; margin:0 auto; padding:0 20px; }
-  header { padding:22px 0; display:flex; align-items:center; justify-content:space-between; }
-  .logo { font-weight:700; font-size:20px; display:flex; align-items:center; gap:10px; }
-  .logo svg { width:26px; height:26px; }
-  nav a { color:var(--muted); text-decoration:none; margin-left:22px; font-size:15px; }
+  html { scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
+  body { margin:0; font:17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); overflow-x:hidden; }
+  a { color:var(--cyan); }
+  a:focus-visible, summary:focus-visible, video:focus-visible { outline:2px solid var(--cyan); outline-offset:3px; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
+  .bar { position:sticky; top:0; z-index:5; background:rgba(2,5,12,.82); backdrop-filter:blur(14px); border-bottom:1px solid var(--line); }
+  header { height:68px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+  .logo { display:flex; align-items:center; gap:8px; text-decoration:none; color:var(--text); font-weight:900; font-style:italic; font-size:22px; letter-spacing:.01em; white-space:nowrap; }
+  .logo img { width:44px; height:40px; mix-blend-mode:screen; }
+  .logo span { background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; padding-right:3px; }
+  nav { display:flex; align-items:center; gap:26px; }
+  nav a { color:var(--muted); text-decoration:none; font-size:15px; }
   nav a:hover { color:var(--text); }
-  .hero { padding:56px 0 40px; text-align:center; }
-  .brandmark { display:block; width:100%; max-width:560px; height:auto; margin:0 auto 30px; border-radius:18px; }
-  h1 { font-size:clamp(34px, 6vw, 56px); line-height:1.08; margin:0 0 18px; letter-spacing:-0.02em; }
-  .sub { max-width:640px; margin:0 auto 30px; color:var(--muted); font-size:19px; }
-  .btn { display:inline-block; background:var(--accent); color:var(--accent-ink); font-weight:600; padding:14px 26px; border-radius:12px; text-decoration:none; }
-  .btn.ghost { background:transparent; color:var(--text); border:1px solid var(--line); margin-left:10px; }
+  nav a.btn { color:#fff; padding:9px 18px; font-size:14px; }
+  .btn { display:inline-block; background:var(--grad); color:#fff; font-weight:700; padding:15px 28px; border-radius:10px; text-decoration:none; box-shadow:0 8px 28px rgba(10,108,255,.38); }
+  .btn:hover { filter:brightness(1.12); }
+  .btn.ghost { background:transparent; box-shadow:none; border:1px solid #2b4470; color:var(--text); }
+  .hero { display:grid; grid-template-columns:1.1fr .9fr; gap:40px; align-items:center; padding:84px 0 70px; position:relative; }
+  .eyebrow { color:var(--cyan); font-size:13px; font-weight:700; letter-spacing:.34em; text-transform:uppercase; margin:0 0 18px; }
+  h1, h2 { font-style:italic; font-weight:900; letter-spacing:-.02em; }
+  h1 { font-size:clamp(42px,6.4vw,76px); line-height:1.02; margin:0 0 24px; }
+  h1 em { font-style:inherit; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; padding-right:6px; }
+  .sub { color:var(--muted); font-size:19px; margin:0 0 32px; max-width:560px; }
+  .cta { display:flex; gap:12px; flex-wrap:wrap; }
   .note { margin-top:14px; font-size:14px; color:var(--muted); }
-  section { padding:44px 0; }
-  h2 { font-size:30px; margin:0 0 8px; letter-spacing:-0.01em; }
-  .lead { color:var(--muted); margin:0 0 28px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px; }
-  .card h3 { margin:0 0 6px; font-size:19px; }
+  .art { position:relative; text-align:center; }
+  .art::before { content:""; position:absolute; inset:0 0 14% 0; background:radial-gradient(closest-side, rgba(10,108,255,.30), transparent); }
+  .art img { position:relative; width:100%; max-width:440px; height:auto; mix-blend-mode:screen; -webkit-mask-image:radial-gradient(ellipse at center, #000 62%, transparent 72%); mask-image:radial-gradient(ellipse at center, #000 62%, transparent 72%); }
+  .alert { position:relative; background:rgba(16,24,42,.94); border:1px solid #2b4470; border-left:4px solid var(--warn); border-radius:14px; padding:16px 18px; max-width:420px; margin:-34px auto 0; text-align:left; font-size:15px; line-height:1.5; box-shadow:0 20px 50px rgba(0,0,0,.6); }
+  .alert b { color:var(--warn); display:block; font-size:13px; letter-spacing:.12em; text-transform:uppercase; margin-bottom:4px; }
+  .strip { display:grid; grid-template-columns:repeat(4,1fr); border-block:1px solid var(--line); }
+  .strip div { padding:20px 12px; text-align:center; font-size:14px; color:var(--muted); }
+  .strip b { display:block; color:var(--text); font-size:16px; }
+  section { padding:88px 0 0; scroll-margin-top:68px; }
+  h2 { font-size:clamp(30px,4vw,44px); line-height:1.1; margin:0 0 10px; }
+  .lead { color:var(--muted); margin:0 0 36px; max-width:560px; }
+  .center { text-align:center; } .center .lead { margin-inline:auto; }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .card { background:linear-gradient(180deg,#0d1628,#070d19); border:1px solid var(--line); border-radius:18px; padding:28px; }
+  .card:hover { border-color:#2b4f8a; }
+  .card svg { width:44px; height:44px; stroke:var(--cyan); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; margin-bottom:16px; }
+  .card h3 { margin:0 0 8px; font-size:20px; }
   .card p { margin:0; color:var(--muted); font-size:16px; }
-  .step { font-weight:700; color:var(--accent); font-size:14px; letter-spacing:.06em; text-transform:uppercase; margin-bottom:6px; }
-  .alert { background:var(--card); border:1px solid var(--line); border-left:5px solid var(--warn); border-radius:12px; padding:16px 18px; max-width:620px; margin:0 auto 8px; text-align:left; font-size:16px; }
-  .alert b { color:var(--warn); }
-  .price { text-align:center; }
-  .price .tiers { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin:20px 0; }
-  .tier { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:24px 34px; min-width:210px; }
-  .tier .amt { font-size:38px; font-weight:700; }
-  .tier small { color:var(--muted); display:block; }
-  details { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin-bottom:10px; }
-  summary { cursor:pointer; font-weight:600; }
+  code { color:var(--cyan); }
+  .demo { display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; }
+  .demo video { width:100%; max-width:320px; border-radius:26px; border:1px solid #2b4470; box-shadow:0 30px 80px rgba(10,108,255,.25); background:#000; cursor:pointer; display:block; margin:0 auto; }
+  .steps { list-style:none; margin:0; padding:0; }
+  .steps li { display:flex; gap:18px; padding:18px 0; border-top:1px solid var(--line); }
+  .num { flex:none; width:38px; height:38px; border-radius:50%; background:var(--grad); display:grid; place-items:center; font-weight:800; }
+  .steps h3 { margin:0 0 2px; font-size:18px; }
+  .steps p { margin:0; color:var(--muted); font-size:16px; }
+  .tiers { display:grid; grid-template-columns:repeat(2,minmax(0,360px)); gap:20px; justify-content:center; text-align:left; }
+  .tier { background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:32px; display:flex; flex-direction:column; }
+  .tier.best { border:2px solid var(--blue); box-shadow:0 0 60px rgba(10,108,255,.25); }
+  .tag { color:var(--cyan); font-size:12px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; }
+  .amt { font-size:52px; font-weight:900; font-style:italic; line-height:1.2; } .amt small { font-size:16px; font-style:normal; font-weight:500; color:var(--muted); }
+  .tier ul { list-style:none; margin:16px 0 26px; padding:0; flex:1; font-size:15px; }
+  .tier li { padding:5px 0 5px 26px; position:relative; }
+  .tier li::before { content:"✓"; position:absolute; left:0; color:var(--cyan); font-weight:800; }
+  .tier .btn { text-align:center; }
+  .faq { max-width:720px; margin:0 auto; }
+  details { border-bottom:1px solid var(--line); padding:18px 0; }
+  summary { cursor:pointer; font-weight:700; }
   details p { color:var(--muted); margin:10px 0 0; }
-  footer { border-top:1px solid var(--line); padding:28px 0 50px; color:var(--muted); font-size:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+  .final { margin-top:96px; border:1px solid #1d3358; border-radius:24px; padding:56px 24px; text-align:center; background:radial-gradient(ellipse at top, rgba(10,108,255,.28), #060c18 70%); }
+  footer { border-top:1px solid var(--line); margin-top:72px; padding:28px 0 50px; color:var(--muted); font-size:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
   footer a { color:var(--muted); }
-  .demo { text-align:center; }
-  .demo video { width:100%; max-width:320px; border-radius:22px; border:1px solid var(--line); box-shadow:0 14px 44px rgba(0,0,0,.20); background:#000; cursor:pointer; display:block; margin:0 auto; }
-  .demo .note { margin-top:12px; }
+  @media (max-width:860px) {
+    .hero, .demo { grid-template-columns:1fr; }
+    .hero { padding-top:48px; }
+    .grid, .tiers { grid-template-columns:1fr; }
+    .strip { grid-template-columns:1fr 1fr; }
+    nav a:not(.btn) { display:none; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="logo">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,4 58,14 54,40 32,60 10,40 6,14" fill="#1f8f55"/></svg>
-      Trust Run
-    </div>
-    <nav><a href="#demo">Demo</a><a href="#catches">What it catches</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
-  </header>
+<div class="bar"><div class="wrap"><header>
+  <a class="logo" href="#top"><img src="assets/trustrun-shield.jpg" width="584" height="540" alt="">TRUST <span>RUN</span></a>
+  <nav><a href="#demo">Demo</a><a href="#catches">What it catches</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a class="btn" href="#pricing">Free trial</a></nav>
+</header></div></div>
 
+<main class="wrap" id="top">
   <div class="hero">
-    <img class="brandmark" src="assets/trustrun-logo.jpg" width="1440" height="600" alt="Trust Run, AI security software">
-    <h1>A safety net for code your AI writes.</h1>
-    <p class="sub">Run code from ChatGPT, Claude and the web. If one of those scripts starts behaving like malware — mining crypto, reaching for your passwords, or sending data to a server you wouldn't expect — Trust Run spots it in the background and warns you in plain English, right in your menu bar.</p>
-    <a class="btn" href="#pricing">Start your free 14-day trial</a><a class="btn ghost" href="#how">How it works</a>
-    <p class="note">For Mac. Windows is planned.</p>
+    <div>
+      <p class="eyebrow">AI security software for Mac</p>
+      <h1>A safety net for code <em>your AI writes.</em></h1>
+      <p class="sub">Run code from ChatGPT, Claude and the web. If one of those scripts starts behaving like malware — mining crypto, reaching for your passwords, or sending data to a server you wouldn't expect — Trust Run spots it in the background and warns you in plain English, right in your menu bar.</p>
+      <div class="cta"><a class="btn" href="#pricing">Start your free 14-day trial</a><a class="btn ghost" href="#demo">Watch the demo</a></div>
+      <p class="note">For Macs with Apple silicon. Windows is planned.</p>
+    </div>
+    <div class="art">
+      <img src="assets/trustrun-shield.jpg" width="584" height="540" alt="Trust Run shield and padlock">
+      <div class="alert"><b>Example warning</b>'Python' is sending data to an unfamiliar server. Scripts that secretly upload your files do this. If you don't know why, stop it.</div>
+    </div>
+  </div>
+
+  <div class="strip">
+    <div><b>Notarized</b>checked by Apple</div>
+    <div><b>Private</b>your files stay on your Mac</div>
+    <div><b>Plain English</b>no security jargon</div>
+    <div><b>14 days free</b>cancel any time</div>
   </div>
 
   <section id="demo" class="demo">
-    <h2>See it in action</h2>
-    <p class="lead">60 seconds: what Trust Run does, and what it catches.</p>
     <video src="assets/trustrun-demo.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Trust Run demo video"></video>
-    <p class="note">Tap the video for sound.</p>
+    <div>
+      <h2>See it in action</h2>
+      <p class="lead">60 seconds: what Trust Run does, and what it catches. Tap the video for sound.</p>
+      <ol class="steps" id="how">
+        <li><span class="num">1</span><div><h3>Install</h3><p>Drag Trust Run to Applications. It starts at login.</p></div></li>
+        <li><span class="num">2</span><div><h3>Forget about it</h3><p>A green shield in your menu bar means all is quiet. It turns red when something needs attention.</p></div></li>
+        <li><span class="num">3</span><div><h3>Get warned</h3><p>You see a plain-English pop-up; a click stops the program, or marks it always-trusted if it is yours.</p></div></li>
+      </ol>
+    </div>
   </section>
 
-  <section id="catches">
+  <section id="catches" class="center">
     <h2>What it catches</h2>
     <p class="lead">Three things that go wrong most often when beginners run code they didn't write.</p>
     <div class="grid">
-      <div class="card"><h3>Hidden crypto miners</h3><p>A program quietly using your processor for hours is a classic sign. Trust Run flags it and lets you stop it.</p></div>
-      <div class="card"><h3>Stolen passwords and keys</h3><p>Warns when something other than your browser opens your saved passwords or cookies, or touches secret files like <code>.env</code> and SSH keys.</p></div>
-      <div class="card"><h3>Unfamiliar servers</h3><p>Warns when a script connects to a server you wouldn't expect, the way programs that upload your files do.</p></div>
+      <div class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><h3>Hidden crypto miners</h3><p>A program quietly using your processor for hours is a classic sign. Trust Run flags it and lets you stop it.</p></div>
+      <div class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="5"/><path d="M11.5 11.5 21 2M17 6l3 3M14 9l2 2"/></svg><h3>Stolen passwords and keys</h3><p>Warns when something other than your browser opens your saved passwords or cookies, or touches secret files like <code>.env</code> and SSH keys.</p></div>
+      <div class="card"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2c3 3 4 6 4 10s-1 7-4 10c-3-3-4-6-4-10s1-7 4-10"/></svg><h3>Unfamiliar servers</h3><p>Warns when a script connects to a server you wouldn't expect, the way programs that upload your files do.</p></div>
     </div>
   </section>
 
-  <section id="how">
-    <h2>How it works</h2>
-    <p class="lead">Nothing to learn. It sits in your menu bar.</p>
-    <div class="grid">
-      <div class="card"><div class="step">1. Install</div><p>Drag Trust Run to Applications. It starts at login.</p></div>
-      <div class="card"><div class="step">2. Forget about it</div><p>A green shield in your menu bar means all is quiet. It turns red when something needs attention.</p></div>
-      <div class="card"><div class="step">3. Get warned</div><p>You see a plain-English pop-up; a click stops the program, or marks it always-trusted if it is yours.</p></div>
-    </div>
-    <p style="margin-top:28px"></p>
-    <div class="alert"><b>Warning:</b> 'Python' is sending data to an unfamiliar server. Scripts that secretly upload your files do this. If you don't know why, stop it.</div>
-    <p class="note" style="text-align:center">An example of what a warning looks like.</p>
-  </section>
-
-  <section id="pricing" class="price">
+  <section id="pricing" class="center">
     <h2>Simple pricing</h2>
     <p class="lead">Try it free for 14 days. Cancel any time.</p>
     <div class="tiers">
-      <div class="tier"><div class="amt">$4.99</div><small>per month</small></div>
-      <div class="tier"><div class="amt">$39</div><small>per year, 2 months free</small></div>
+      <div class="tier best"><span class="tag">Best value · 2 months free</span><div class="amt">$39 <small>per year</small></div>
+        <ul><li>Watches for miners, password theft and unfamiliar servers</li><li>Warning history, so you can see what ran and when</li><li>All updates included</li></ul>
+        <a class="btn" href="https://trustrun-billing.kzlotecki.workers.dev/checkout?plan=year">Start free trial: $39/year</a></div>
+      <div class="tier"><span class="tag">Monthly</span><div class="amt">$4.99 <small>per month</small></div>
+        <ul><li>Everything in the yearly plan</li><li>No long commitment</li><li>All updates included</li></ul>
+        <a class="btn ghost" href="https://trustrun-billing.kzlotecki.workers.dev/checkout?plan=month">Start free trial: $4.99/month</a></div>
     </div>
-    <a class="btn" href="https://trustrun-billing.kzlotecki.workers.dev/checkout?plan=year">Start free trial: $39/year</a><a class="btn ghost" href="https://trustrun-billing.kzlotecki.workers.dev/checkout?plan=month">$4.99/month</a>
-    <p class="note"><a href="https://github.com/zlotecki/trustrun-site/releases/latest/download/Trust-Run.dmg" style="color:inherit">Download for Mac</a> (macOS, Apple silicon Macs: M1 or later; Intel Macs are not supported yet). You get your license key right after you start the trial.<br>Includes all updates. The price shown is what you are billed after the trial.</p>
+    <p class="note"><a href="https://github.com/zlotecki/trustrun-site/releases/latest/download/Trust-Run.dmg">Download for Mac</a> (macOS, Apple silicon Macs: M1 or later; Intel Macs are not supported yet). You get your license key right after you start the trial.<br>The price shown is what you are billed after the trial.</p>
   </section>
 
-  <section>
+  <section class="center">
     <h2>Private by design</h2>
-    <p class="lead" style="margin-bottom:0">Trust Run runs on your Mac. It does not upload your files, passwords or activity. <a href="privacy.html" style="color:var(--accent)">Read the privacy policy</a>.</p>
+    <p class="lead">Trust Run runs on your Mac. It does not upload your files, passwords or activity. <a href="privacy.html">Read the privacy policy</a>.</p>
   </section>
 
   <section id="faq">
-    <h2>Questions</h2>
-    <details><summary>Does it replace antivirus?</summary><p>No. Trust Run is a watcher for programs you run yourself, especially scripts from AI tools and the web. It is not a full antivirus suite, and it is not a guarantee. It warns you so you can decide.</p></details>
-    <details><summary>Will it slow down my Mac?</summary><p>It checks quietly every few seconds and uses very little power.</p></details>
-    <details><summary>What if it warns about something that is fine?</summary><p>Click "Always trust" on the warning and it will not bring up that exact program doing that exact thing again.</p></details>
-    <details><summary>Which computers does it work on?</summary><p>Macs today. A Windows version is planned once the Mac version is finished.</p></details>
+    <h2 class="center">Questions</h2>
+    <div class="faq">
+      <details><summary>Does it replace antivirus?</summary><p>No. Trust Run is a watcher for programs you run yourself, especially scripts from AI tools and the web. It is not a full antivirus suite, and it is not a guarantee. It warns you so you can decide.</p></details>
+      <details><summary>Will it slow down my Mac?</summary><p>It checks quietly every few seconds and uses very little power.</p></details>
+      <details><summary>What if it warns about something that is fine?</summary><p>Click "Always trust" on the warning and it will not bring up that exact program doing that exact thing again.</p></details>
+      <details><summary>Which computers does it work on?</summary><p>Macs today. A Windows version is planned once the Mac version is finished.</p></details>
+    </div>
   </section>
+
+  <div class="final">
+    <h2>Run it. Trust it.</h2>
+    <p class="lead" style="margin:0 auto 26px">Fourteen days free, then $39 a year or $4.99 a month.</p>
+    <a class="btn" href="#pricing">Start your free trial</a>
+  </div>
 
   <footer>
     <div>© 2026 Tall Grass Digital LLC · Trust Run</div>
     <div><a href="privacy.html">Privacy</a></div>
   </footer>
-</div>
+</main>
 <script>
   document.querySelectorAll('.demo video').forEach(function (v) {
     v.addEventListener('click', function () {
