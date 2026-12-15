@@ -167,8 +167,9 @@
   @media (max-width:900px) {
     nav a:not(.pill) { display:none; }
     .hero { padding-top:132px; }
-    .scene { margin-top:48px; aspect-ratio:16/11; }
-    .alert { position:relative; right:auto; top:auto; width:auto; max-width:380px; margin:-12% auto 0; }
+    .scene { margin-top:40px; aspect-ratio:auto; }
+    .scene svg { position:relative; display:block; height:auto; aspect-ratio:1040/560; }
+    .alert { position:relative; right:auto; top:auto; width:auto; max-width:380px; margin:-4% auto 0; }
     .strip { grid-template-columns:1fr 1fr; }
     .strip div:nth-child(3) { border-left:0; }
     .strip div:nth-child(n+3) { border-top:1px solid var(--line); }
@@ -183,8 +184,6 @@
   @media (max-width:520px) {
     .wrap { padding:0 20px; }
     .strip div { padding:20px 14px; }
-    .scene { aspect-ratio:16/13; }
-    .alert { margin-top:-18%; }
     .tier { padding:32px 24px 28px; }
   }
 </style>
