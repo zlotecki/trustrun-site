@@ -54,8 +54,8 @@
   .note { margin:18px 0 0; font-size:13px; color:var(--dim); }
 
   /* scene */
-  .scene { position:relative; margin:72px auto 0; max-width:1040px; aspect-ratio:16/8.4; }
-  .scene svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+  .scene { position:relative; margin:72px auto 0; max-width:1040px; aspect-ratio:1040/560; }
+  .scene svg { position:absolute; inset:0; width:100%; height:100%; overflow:hidden; }
   .scene::after { content:""; position:absolute; inset:auto 0 0 0; height:40%; background:linear-gradient(transparent, var(--bg)); pointer-events:none; }
   .cube { transition:transform 1.2s var(--ease); }
   .cube.float { animation:bob 6s ease-in-out infinite; }
@@ -63,7 +63,7 @@
   .held { animation:held 2.4s ease-in-out infinite; }
   @keyframes held { 0%,100% { opacity:1; } 50% { opacity:.72; } }
   .scan { animation:scan 5.5s cubic-bezier(.45,0,.2,1) infinite; }
-  @keyframes scan { 0% { transform:translateX(-260px); opacity:0; } 12% { opacity:1; } 80% { opacity:1; } 100% { transform:translateX(1300px); opacity:0; } }
+  @keyframes scan { 0% { transform:translateX(-160px); opacity:0; } 12% { opacity:1; } 82% { opacity:1; } 100% { transform:translateX(1040px); opacity:0; } }
   .alert { position:absolute; z-index:2; right:4%; top:6%; width:min(360px,46%); text-align:left; padding:16px 18px 16px 16px; border-radius:16px; background:linear-gradient(180deg, rgba(28,30,34,.78), rgba(14,15,18,.78)); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); box-shadow:inset 0 0 0 1px rgba(255,255,255,.10), 0 30px 80px -20px rgba(0,0,0,.9), 0 0 60px -20px rgba(255,93,82,.35); font-size:14px; line-height:1.5; color:#d7dce2; display:flex; gap:12px; }
   .alert .dot { flex:none; width:30px; height:30px; border-radius:9px; display:grid; place-items:center; background:rgba(255,93,82,.14); box-shadow:inset 0 0 0 1px rgba(255,93,82,.35); }
   .alert .dot svg { width:16px; height:16px; stroke:var(--warn); fill:none; stroke-width:2; stroke-linecap:round; }
@@ -209,7 +209,7 @@
 
     <div class="wrap">
       <div class="scene" aria-hidden="true">
-        <svg id="iso" viewBox="0 0 1040 546" preserveAspectRatio="xMidYMid meet"></svg>
+        <svg id="iso" viewBox="0 0 1040 560" preserveAspectRatio="xMidYMid meet"></svg>
         <div class="alert rv d2" role="img" aria-label="Example warning: Python is sending data to an unfamiliar server.">
           <span class="dot"><svg viewBox="0 0 16 16"><path d="M8 4.5v4M8 11.2v.1"/></svg></span>
           <div><small>Example warning</small><b>'Python' is sending data to an unfamiliar server.</b>Scripts that secretly upload your files do this. If you don't know why, stop it.</div>
@@ -311,7 +311,7 @@
 (function () {
   // Isometric glass grid: code blocks passing a scanner, one held back in red.
   var svg = document.getElementById('iso'), NS = 'http://www.w3.org/2000/svg';
-  var W = 96, H = 48, Z = 46, N = 8, OX = 520, OY = 70;
+  var W = 108, H = 54, Z = 52, N = 8, OX = 520, OY = 66;
   function el(n, a, p) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); (p || svg).appendChild(e); return e; }
   var defs = el('defs', {});
   function grad(id, stops, x2, y2) { var g = el('linearGradient', { id: id, x1: 0, y1: 0, x2: x2 || 0, y2: y2 || 1 }, defs); stops.forEach(function (s) { el('stop', { offset: s[0], 'stop-color': s[1], 'stop-opacity': s[2] }, g); }); }
@@ -365,8 +365,8 @@
   });
   // scanner beam
   var beam = el('g', { class: 'scan' });
-  el('rect', { x: 0, y: 0, width: 160, height: 546, fill: 'url(#scanG)', opacity: .22 }, beam);
-  el('rect', { x: 79, y: 0, width: 1.5, height: 546, fill: '#5fe3ff', opacity: .6 }, beam);
+  el('rect', { x: 0, y: 0, width: 160, height: 560, fill: 'url(#scanG)', opacity: .22 }, beam);
+  el('rect', { x: 79, y: 0, width: 1.5, height: 560, fill: '#5fe3ff', opacity: .6 }, beam);
   beam.setAttribute('style', 'mix-blend-mode:screen');
 
   // nav background on scroll
